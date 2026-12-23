@@ -10,7 +10,7 @@ Dig, push, drop and outsmart your way through five lost worlds.
 [![Play now](https://img.shields.io/badge/▶_Play_now-crystal--expedition.vercel.app-f3bf52?style=for-the-badge)](https://crystal-expedition.vercel.app)
 
 ![Phaser 4](https://img.shields.io/badge/Phaser-4-8a4af0?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-cloud_saves-3ecf8e?style=flat-square&logo=supabase&logoColor=white)
 ![Stages](https://img.shields.io/badge/stages-75_verified-5ff0d8?style=flat-square)
