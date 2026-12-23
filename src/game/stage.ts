@@ -223,6 +223,12 @@ export class StageScene extends Phaser.Scene {
     this.parts.push({ img, vx: cfg.vx * (0.5 + Math.random()), vy: cfg.vy * (0.5 + Math.random()), g: cfg.g, life: 90, max: 90, spin: cfg.f === 'leaf' ? 3 : 0 });
   }
 
+  /** small screen shake: `px` is the maximum offset in screen pixels */
+  private shake(px: number) {
+    const cam = this.cameras.main;
+    cam.shake(110, px / (Math.max(320, cam.width) * this.zoom));
+  }
+
   // ---------- events ----------
   private onEv(e: Ev) {
     const s = this.sim!, x = (e.x ?? 0) * TS + 8, y = (e.y ?? 0) * TS + 8, P = PALS[this.world - 1];
@@ -231,11 +237,11 @@ export class StageScene extends Phaser.Scene {
     switch (e.k) {
       case 'dig': sfx('dig'); this.burst(x, y, hex(P.dL), 6, 0.9, this.world === 1 ? 'leaf' : 'dot'); break;
       case 'gem': sfx('gem', e.n); this.burst(x, y, 0xe6b4ff, 8, 1.3, 'spark', 0.02); break;
-      case 'thud': sfx('thud'); this.burst(x, y + 6, hex(P.rock[2]), 5, 0.8); cam.shake(90, 0.004); break;
-      case 'hurt': sfx('hurt'); this.burst(x, y, 0xff5a4a, 12, 1.6); cam.shake(180, 0.012); cam.flash(120, 255, 60, 60); break;
+      case 'thud': { const near = Math.abs((e.x ?? 0) - s.hero.x) + Math.abs((e.y ?? 0) - s.hero.y) <= 5; if (s.tick > 30 || near) sfx('thud'); this.burst(x, y + 6, hex(P.rock[2]), 5, 0.8); if (near && s.tick > 30) this.shake(0.6); break; }
+      case 'hurt': sfx('hurt'); this.burst(x, y, 0xff5a4a, 12, 1.6); this.shake(1.5); cam.flash(90, 120, 20, 20); break;
       case 'dead': sfx('dead'); this.burst(x, y, 0xffd56a, 24, 2.2, 'spark'); break;
-      case 'break': sfx('break'); this.burst(x, y, hex(P.wL), 14, 1.8); cam.shake(120, 0.008); break;
-      case 'boom': sfx('boom'); this.burst(x, y, 0xffb53a, 30, 3, 'dot', 0.03); this.burst(x, y, 0x555555, 14, 1.5, 'dot', -0.02, 40); cam.shake(320, 0.02); cam.flash(100, 255, 220, 160); break;
+      case 'break': sfx('break'); this.burst(x, y, hex(P.wL), 14, 1.8); this.shake(1); break;
+      case 'boom': sfx('boom'); this.burst(x, y, 0xffb53a, 30, 3, 'dot', 0.03); this.burst(x, y, 0x555555, 14, 1.5, 'dot', -0.02, 40); this.shake(2.5); cam.flash(80, 110, 90, 60); break;
       case 'kill': case 'squash': sfx('kill'); this.burst(x, y, hex(P.foe[1]), 14, 1.8); this.burst(x, y, 0xe6b4ff, 5, 1, 'spark'); break;
       case 'shatter': sfx('shatter'); this.burst(x, y, 0xbfefff, 16, 2); break;
       case 'freeze': sfx('freeze'); this.burst(x, y, 0xdff8ff, 10, 1.2, 'spark', 0); break;
@@ -247,11 +253,11 @@ export class StageScene extends Phaser.Scene {
       case 'quench': sfx('quench'); this.burst(x, y, 0xdddddd, 16, 1.2, 'dot', -0.03, 44); break;
       case 'splash': sfx('splash'); this.burst(x, y - 6, 0xbfefff, 10, 1.4); break;
       case 'tele': sfx('tele'); this.burst(x, y, 0xff8ae0, 16, 1.6, 'spark', 0); this.camX = x; this.camY = y; break;
-      case 'pulse': sfx('pulse'); cam.flash(160, 200, 120, 255); this.burst(x, y, 0xff8ae0, 20, 2.4, 'spark', 0); break;
+      case 'pulse': sfx('pulse'); cam.flash(120, 80, 40, 110); this.burst(x, y, 0xff8ae0, 20, 2.4, 'spark', 0); break;
       case 'hook': sfx('hook'); this.hook = { x: e.x!, y: e.y!, t: s.tick }; break;
-      case 'bosshit': sfx('bosshit'); this.burst(x, y, 0xffffff, 26, 2.6, 'spark'); cam.shake(300, 0.016); break;
-      case 'bossdead': sfx('bossdead'); for (let i = 0; i < 5; i++) this.burst(x + (Math.random() - 0.5) * 24, y + (Math.random() - 0.5) * 24, [0xffe27a, 0xff7a2e, 0xffffff][i % 3], 20, 3, 'spark'); cam.shake(900, 0.02); break;
-      case 'strike': sfx('strike'); this.strikeFx.push({ x: e.x!, y: e.y!, kind: e.n ?? 0, t: s.tick }); cam.shake(140, 0.01); break;
+      case 'bosshit': sfx('bosshit'); this.burst(x, y, 0xffffff, 26, 2.6, 'spark'); this.shake(2); break;
+      case 'bossdead': sfx('bossdead'); for (let i = 0; i < 5; i++) this.burst(x + (Math.random() - 0.5) * 24, y + (Math.random() - 0.5) * 24, [0xffe27a, 0xff7a2e, 0xffffff][i % 3], 20, 3, 'spark'); this.shake(2.5); break;
+      case 'strike': sfx('strike'); this.strikeFx.push({ x: e.x!, y: e.y!, kind: e.n ?? 0, t: s.tick }); this.shake(1.2); break;
       case 'won': sfx('won'); break;
       case 'door': sfx('door'); this.burst(x, y, 0xffe27a, 10, 1.4); break;
       case 'push': sfx('push'); this.burst(x, y + 7, hex(P.rock[2]), 3, 0.6); break;

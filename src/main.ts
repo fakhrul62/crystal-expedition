@@ -54,14 +54,9 @@ class App implements StageHost {
     const begin = () => {
       this.cur = def; this.ui.close(); this.ui.hudShow(true); this.ui.hudStage(def.id, def.name);
       this.scene.begin(def, { ...save.tools }, maxHp());
-      this.scene.paused = true;
       music(def.boss ? 'boss' : 'w' + w.id);
-      this.ui.dialogue(def.intro ?? [], () => {
-        this.scene.paused = false;
-        const touch = matchMedia('(pointer: coarse)').matches;
-        if (def.id === '1-1' && !save.cleared['1-1']) this.ui.toast(touch ? 'Use the pad to move. Walk into leaves to dig.' : 'Arrow keys or WASD to move. Walk into leaves to dig.', 5000);
-        else this.ui.toast(`${def.id.replace('S', 'Secret ')} · ${def.name}`, 1800);
-      });
+      this.scene.paused = false;
+      this.ui.toast(`${def.id.replace('S', 'Secret ')} · ${def.name}`, 2200);
     };
     const scenes: string[] = [];
     if (id === '1-1' && !save.seen.includes('intro')) scenes.push('intro');
@@ -153,9 +148,8 @@ class App implements StageHost {
         else if (TOOL_NAMES.includes(e.s as ToolName)) {
           const tool = e.s as ToolName;
           save.tools[tool] = true; store();
-          this.scene.paused = true; this.held = [];
           $alt().hidden = !save.tools.pulse;
-          this.ui.toolGet(tool, () => { this.scene.paused = false; });
+          this.ui.toolGet(tool);
         }
         break;
     }

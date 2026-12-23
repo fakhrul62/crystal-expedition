@@ -205,6 +205,7 @@ export class UI {
     const def = findLevel(this.cache.stageId ?? ''), free = this.app.onCheckpoint();
     this.open('panel', `
       <h2>Paused</h2><p class="dim">${def ? def.id + ' · ' + esc(def.name) : ''}</p>
+      ${def?.intro?.length ? `<p class="story">${def.intro.map(esc).join('<br>')}</p>` : ''}
       ${def?.hint ? `<details><summary>Need a hint?</summary><p>${esc(def.hint)}</p></details>` : ''}
       <div class="menu">
         <button class="primary" data-a="resume">Resume</button>
@@ -248,8 +249,8 @@ export class UI {
   cutscene(id: string, done: () => void) {
     const slides = CUTSCENES[id];
     if (!slides) { done(); return; }
-    let i = 0, typing = 0, full = '';
-    const finish = () => { this.advance = null; clearInterval(typing); this.close(); done(); };
+    let i = 0, typing = 0, auto = 0, full = '';
+    const finish = () => { this.advance = null; clearInterval(typing); clearTimeout(auto); this.close(); done(); };
     const show = () => {
       const s = slides[i]; full = s.text;
       this.open('cut', `
@@ -263,12 +264,13 @@ export class UI {
       typing = window.setInterval(() => {
         n += 2; cap.textContent = full.slice(0, n);
         if (n % 6 === 0) sfx('text');
-        if (n >= full.length) { clearInterval(typing); typing = 0; }
+        if (n >= full.length) { clearInterval(typing); typing = 0; auto = window.setTimeout(() => this.advance?.(), 1600 + full.length * 22); }
       }, 28);
       this.screen.querySelector<HTMLElement>('.pic')!.onclick = this.screen.querySelector<HTMLElement>('.cap')!.onclick = () => this.advance?.();
     };
     this.advance = () => {
-      if (typing) { clearInterval(typing); typing = 0; $('#cap').textContent = full; return; }
+      clearTimeout(auto);
+      if (typing) { clearInterval(typing); typing = 0; $('#cap').textContent = full; auto = window.setTimeout(() => this.advance?.(), 2200); return; }
       if (++i >= slides.length) finish(); else show();
     };
     show();
@@ -291,9 +293,16 @@ export class UI {
     show();
   }
 
-  toolGet(t: ToolName, done: () => void) {
+  /** tool pickup: a banner that never interrupts play */
+  toolGet(t: ToolName) {
     const info = TOOL_INFO[t];
-    this.open('panel toolget', `<p class="dim">You found</p>${this.ico(info.icon, 8, 'float')}<h2>${esc(info.name)}</h2><p>${esc(info.desc)}</p><button class="primary" data-a="ok">Onward</button>`, { ok: () => { this.close(); done(); } }, () => { this.close(); done(); });
+    this.toast(`${info.name}: ${info.desc}`, 7000);
+    this.keysHint();
+  }
+  /** the always-visible control reminder under the stage */
+  keysHint() {
+    const el = $('#keys');
+    if (el) el.textContent = 'Arrows / WASD move  ·  Space use tool' + (save.tools.pulse ? '  ·  X flip gravity' : '') + '  ·  R recall  ·  Esc menu';
   }
 
   toast(msg: string, ms = 2200) {
@@ -304,7 +313,7 @@ export class UI {
   }
 
   // ---------------- HUD ----------------
-  hudShow(on: boolean) { this.hudEl.hidden = !on; $('#touch').classList.toggle('on', on); if (!on) $('#toast').classList.remove('on'); }
+  hudShow(on: boolean) { this.hudEl.hidden = !on; $('#keys').classList.toggle('on', on); if (on) this.keysHint(); $('#touch').classList.toggle('on', on); if (!on) $('#toast').classList.remove('on'); }
   private set(id: string, html: string) { if (this.cache[id] !== html) { this.cache[id] = html; $(id).innerHTML = html; } }
   hudStage(id: string, name: string) { this.cache.stageId = id; this.set('#h-stage', `${id.replace('S', '★')} · ${esc(name)}`); }
   hud(s: Sim) {
