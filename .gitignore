@@ -6,3 +6,6 @@ dist
 supabase/.db-password
 supabase/.temp
 supabase/.branches
+
+.vercel
+.env*
