@@ -1,0 +1,9 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "crystal-expedition",
+  // Only the settings the game depends on are declared here; everything else keeps the hosted defaults.
+  "auth": {
+    // Players start as guests so cloud saves work without a sign-up form.
+    "enable_anonymous_sign_ins": true
+  }
+}
